@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Link Saver</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button { margin: 10px 0; padding: 10px; width: 100%; }
+    .item { border: 1px solid #ccc; padding: 10px; margin: 5px 0; }
+    img { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <h2>Login</h2>
+  <div id="login">
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="app" style="display:none;">
+    <h2>Save a Link or Image</h2>
+    <input type="text" id="linkInput" placeholder="Enter URL (link or image)">
+    <button onclick="saveItem()">Save</button>
+
+    <h3>Saved Items</h3>
+    <div id="items"></div>
+  </div>
+
+  <script>
+    const correctUsername = "admin";
+    const correctPassword = "1234";
+
+    function login() {
+      const user = document.getElementById('username').value;
+      const pass = document.getElementById('password').value;
+      if (user === correctUsername && pass === correctPassword) {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadItems();
+      } else {
+        alert("Invalid username or password");
+      }
+    }
+
+    function saveItem() {
+      const input = document.getElementById('linkInput').value;
+      if (!input) return;
+      const items = JSON.parse(localStorage.getItem('items') || '[]');
+      items.push(input);
+      localStorage.setItem('items', JSON.stringify(items));
+      document.getElementById('linkInput').value = '';
+      loadItems();
+    }
+
+    function loadItems() {
+      const items = JSON.parse(localStorage.getItem('items') || '[]');
+      const container = document.getElementById('items');
+      container.innerHTML = '';
+      items.forEach((item, index) => {
+        const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(item);
+        const div = document.createElement('div');
+        div.className = 'item';
+        if (isImage) {
+          div.innerHTML = `<img src="${item}"><br><button onclick="deleteItem(${index})">Delete</button>`;
+        } else {
+          div.innerHTML = `<a href="${item}" target="_blank">${item}</a><br><button onclick="deleteItem(${index})">Delete</button>`;
+        }
+        container.appendChild(div);
+      });
+    }
+
+    function deleteItem(index) {
+      const items = JSON.parse(localStorage.getItem('items') || '[]');
+      items.splice(index, 1);
+      localStorage.setItem('items', JSON.stringify(items));
+      loadItems();
+    }
+  </script>
+</body>
+</html>
